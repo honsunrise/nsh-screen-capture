@@ -1,6 +1,6 @@
 [package]
 name = "nsh-screen-capture-windows"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.97"
 license = "Apache-2.0"
@@ -8,7 +8,7 @@ description = "Windows Graphics Capture / GDI adapter for nsh-screen-capture"
 homepage = "https://github.com/honsunrise/nsh-screen-capture"
 repository = "https://github.com/honsunrise/nsh-screen-capture"
 readme = "../../README.md"
-keywords = ["nsh", "nshm", "screen-capture", "windows-graphics-capture"]
+keywords = ["nsh", "nshm", "screen-capture", "windows-capture"]
 categories = ["multimedia::images", "os"]
 
 # Isolated workspace so Win32 / Direct3D / WGC dependencies stay out of the root crate.
@@ -16,7 +16,7 @@ categories = ["multimedia::images", "os"]
 
 [dependencies]
 nsh-core = { version = "=0.11.1", default-features = false }
-nsh-screen-capture = { version = "=0.1.0", path = "../.." }
+nsh-screen-capture = { version = "=0.1.1", path = "../.." }
 
 [target.'cfg(windows)'.dependencies]
 nsh-platform-windows = { version = "=0.11.1", default-features = false }

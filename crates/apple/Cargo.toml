@@ -1,6 +1,6 @@
 [package]
 name = "nsh-screen-capture-apple"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.97"
 license = "Apache-2.0"
@@ -16,7 +16,7 @@ categories = ["multimedia::images", "os"]
 
 [dependencies]
 nsh-core = { version = "=0.11.1", default-features = false }
-nsh-screen-capture = { version = "=0.1.0", path = "../.." }
+nsh-screen-capture = { version = "=0.1.1", path = "../.." }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 nsh-platform-macos = { version = "=0.11.1", default-features = false }
