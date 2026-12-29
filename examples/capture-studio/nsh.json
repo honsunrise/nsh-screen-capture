@@ -1,0 +1,18 @@
+{
+  "name": "nsh-screen-capture-studio-example",
+  "id": "dev.nsh.screen_capture.example.studio",
+  "version": "1.0.0",
+  "build": 1,
+  "capabilities": {
+    "windows": true,
+    "fs": {
+      "read": ["${pluginDir}/assets"],
+      "write": ["${dataDir}/captures"]
+    }
+  },
+  "dependencies": {
+    "nsh-screen-capture": {
+      "path": "../.."
+    }
+  }
+}

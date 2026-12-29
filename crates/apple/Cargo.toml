@@ -1,0 +1,48 @@
+[package]
+name = "nsh-screen-capture-apple"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "Apache-2.0"
+description = "macOS ScreenCaptureKit adapter for nsh-screen-capture"
+homepage = "https://github.com/honsunrise/nsh-screen-capture"
+repository = "https://github.com/honsunrise/nsh-screen-capture"
+readme = "../../README.md"
+keywords = ["nsh", "nshm", "screen-capture", "screencapturekit", "macos"]
+categories = ["multimedia::images", "os"]
+
+# Isolated workspace so Apple ScreenCaptureKit / AppKit bindings never mix into non-Apple builds.
+[workspace]
+
+[dependencies]
+nsh-core = { version = "=0.11.1", default-features = false }
+nsh-screen-capture = { version = "=0.1.0", path = "../.." }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+nsh-platform-macos = { version = "=0.11.1", default-features = false }
+objc2 = "=0.6.5"
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = [
+  "std",
+  "NSCell",
+  "NSControl",
+  "NSImage",
+  "NSImageView",
+  "NSResponder",
+  "NSView",
+] }
+objc2-core-foundation = "=0.3.2"
+objc2-core-graphics = { version = "=0.3.2", features = [
+  "CGDirectDisplay",
+  "CGImage",
+  "CGWindow",
+] }
+objc2-foundation = { version = "=0.3.2", default-features = false, features = [
+  "std",
+  "NSData",
+  "NSError",
+  "NSString",
+] }
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_op_in_unsafe_fn = "deny"

@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install nightly rustfmt
+        run: |
+          rustup toolchain install nightly-2026-11-08 --profile minimal --component rustfmt
+          echo "RUSTFMT=$(rustup which --toolchain nightly-2026-11-08 rustfmt)" >> "$GITHUB_ENV"
+
+      - uses: taiki-e/install-action@taplo
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: |
+          taplo format --check
+          cargo fmt --all -- --check
+          for sub in crates/apple crates/linux crates/windows; do cargo fmt --manifest-path "$sub/Cargo.toml" -- --check; done
+
+      - name: Check docs and package
+        run: |
+          cargo doc --no-deps
+          cargo package --list
+          for sub in crates/linux crates/apple crates/windows; do cargo package --list --manifest-path "$sub/Cargo.toml"; done
+
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Run Clippy
+        run: |
+          cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Run tests
+        run: |
+          cargo test --locked
+
+  adapter-linux:
+    name: adapter (linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/linux
+
+      - name: Install Linux GTK4 & PipeWire development libraries
+        run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libpipewire-0.3-dev libclang-dev pkg-config
+
+      - name: Run Clippy
+        working-directory: crates/linux
+        run: cargo clippy --all-targets -- -D warnings
+
+  adapter-apple:
+    name: adapter (apple)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/apple
+
+      - name: Run Clippy
+        working-directory: crates/apple
+        run: cargo clippy --all-targets -- -D warnings
+
+  adapter-windows:
+    name: adapter (windows)
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/windows
+
+      - name: Run Clippy
+        working-directory: crates/windows
+        run: cargo clippy --all-targets -- -D warnings

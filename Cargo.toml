@@ -1,0 +1,49 @@
+[package]
+name = "nsh-screen-capture"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "Apache-2.0"
+description = "Cross-platform screen, window, and region capture module and CapturePreview component for Native Shell"
+homepage = "https://github.com/honsunrise/nsh-screen-capture"
+repository = "https://github.com/honsunrise/nsh-screen-capture"
+keywords = ["nsh", "nshm", "screen-capture", "screenshot", "screencast"]
+categories = ["multimedia::images", "os"]
+readme = "README.md"
+include = [
+  "/src/**",
+  "/tests/**",
+  "/examples/**",
+  "/README.md",
+  "/LICENSE-APACHE",
+  "/Cargo.toml",
+  "/nsh.json",
+]
+
+[package.metadata.nsh.macos.infoPlist]
+NSScreenCaptureUsageDescription = "Screen capture access is used to capture displays, windows, and screen regions."
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = [
+  "png",
+  "jpeg",
+] }
+nsh-core = { version = "=0.11.1", default-features = false }
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["sync", "time", "rt"] }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", default-features = false, features = ["fs", "std"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = { version = "5", default-features = false, features = ["tokio"] }
+
+[dev-dependencies]
+nsh-core = { version = "=0.11.1", features = ["declarations"] }
+nsh-engine = { version = "=0.11.1", default-features = false }
+nsh-testing = { version = "=0.11.1", features = ["bundle"] }
+tempfile = "3"
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
