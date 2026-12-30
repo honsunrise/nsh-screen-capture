@@ -10,8 +10,8 @@ pub const PREVIEW_COMPONENT_NAME: &str = "nsh-screen-capture.preview";
 
 /// Platform or host-embedding screen capture backend.
 ///
-/// Root `nsh-screen-capture` invokes the installed backend when present (`crates/linux`
-/// PipeWire, `crates/apple` ScreenCaptureKit, `crates/windows` Windows.Graphics.Capture).
+/// `libscreencap` invokes the installed backend when present (such as `crates/linux`
+/// PipeWire, `crates/apple` CoreGraphics/ScreenCaptureKit, or `crates/windows` GDI/WGC).
 pub trait ScreenCaptureBackend: Send + Sync {
     /// Returns whether capture is currently available on this host.
     fn available(&self) -> bool;

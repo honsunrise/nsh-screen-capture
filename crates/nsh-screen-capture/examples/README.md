@@ -38,7 +38,7 @@ Declare filesystem capabilities for reading bundled preview fixtures or saving c
 A valid sample PNG asset (`examples/capture-studio/assets/sample.png`) is committed so `<CapturePreview />` renders interactively even on headless machines without a registered OS capture adapter:
 
 ```sh
-devenv shell -- nsh run examples/capture-studio
+devenv shell -- nsh run crates/nsh-screen-capture/examples/capture-studio
 ```
 
 ## Automated Headless Verification
@@ -46,5 +46,5 @@ devenv shell -- nsh run examples/capture-studio
 The example application (`App.tsx` and `App.test.tsx`) is verified end-to-end by the integration test suite:
 
 ```sh
-devenv shell -- cargo test --locked --test examples_e2e
+devenv shell -- cargo test --locked -p nsh-screen-capture --test examples_e2e
 ```

@@ -1,0 +1,45 @@
+[package]
+name = "nsh-screen-capture"
+version = "0.1.2"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Cross-platform screen, window, and region capture module and CapturePreview component for Native Shell"
+homepage.workspace = true
+repository.workspace = true
+keywords = ["nsh", "nshm", "screen-capture", "screenshot", "screencast"]
+categories = ["multimedia::images", "os"]
+readme = "../../README.md"
+include = [
+  "/src/**",
+  "/tests/**",
+  "/examples/**",
+  "/LICENSE-APACHE",
+  "/Cargo.toml",
+  "/nsh.json",
+]
+
+[package.metadata.nsh.macos.infoPlist]
+NSScreenCaptureUsageDescription = "Screen capture access is used to capture displays, windows, and screen regions."
+
+[features]
+default = ["nsh"]
+nsh = ["dep:nsh-core", "libscreencap/nsh"]
+
+[dependencies]
+libscreencap = { version = "=0.1.2", path = "../..", default-features = false }
+nsh-core = { version = "=0.11.1", default-features = false, optional = true }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", default-features = false, features = ["fs", "std"] }
+
+[dev-dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
+nsh-core = { version = "=0.11.1", features = ["declarations"] }
+nsh-engine = { version = "=0.11.1", default-features = false }
+nsh-testing = { version = "=0.11.1", features = ["bundle"] }
+tempfile = "3"
+tokio = { version = "1", features = ["sync", "time", "rt"] }
+
+[lints]
+workspace = true

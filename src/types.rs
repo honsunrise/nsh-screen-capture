@@ -1,10 +1,10 @@
-//! Public NSH types and internal resolved structures for `nsh-screen-capture`.
+//! Public capture types and resolved option structures for `libscreencap`.
 
-use nsh_core::element::{JsObject, PropEnum};
 use serde::{Deserialize, Serialize};
 
 /// Kind of screen capture target.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, PropEnum)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "nsh", derive(nsh_core::element::PropEnum))]
 #[serde(rename_all = "camelCase")]
 pub enum CaptureSourceKind {
     /// Capture a physical or virtual display monitor.
@@ -17,7 +17,8 @@ pub enum CaptureSourceKind {
 }
 
 /// OS screen-recording permission state.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, PropEnum)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "nsh", derive(nsh_core::element::PropEnum))]
 #[serde(rename_all = "camelCase")]
 pub enum CapturePermissionStatus {
     /// Screen capture permission has been granted.
@@ -34,7 +35,8 @@ pub enum CapturePermissionStatus {
 }
 
 /// Output pixel/image encoding format.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, PropEnum)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "nsh", derive(nsh_core::element::PropEnum))]
 #[serde(rename_all = "camelCase")]
 pub enum CaptureFormat {
     /// Lossless PNG container bytes.
@@ -47,7 +49,8 @@ pub enum CaptureFormat {
 }
 
 /// Rectangular pixel region (`x`, `y`, `width`, `height`) within a captured frame.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsObject)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "nsh", derive(nsh_core::element::JsObject))]
 pub struct CaptureRegion {
     /// Horizontal offset in pixels from the left edge.
     pub x: u32,
@@ -60,7 +63,8 @@ pub struct CaptureRegion {
 }
 
 /// Metadata describing an available display or window capture source.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsObject)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "nsh", derive(nsh_core::element::JsObject))]
 pub struct CaptureSource {
     /// Backend-specific source identifier.
     pub id: String,
@@ -79,7 +83,8 @@ pub struct CaptureSource {
 }
 
 /// User-facing options passed to `captureOnce` and `captureToFile`.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsObject)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "nsh", derive(nsh_core::element::JsObject))]
 pub struct CaptureOptions {
     /// Optional target source identifier returned by `listSources`.
     pub source_id: Option<String>,
@@ -124,7 +129,8 @@ impl ResolvedCaptureOptions {
 }
 
 /// Captured image frame returned to Rust or JS/TSX callers.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsObject)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "nsh", derive(nsh_core::element::JsObject))]
 pub struct CaptureFrame {
     /// Frame width in pixels.
     pub width: u32,
@@ -139,7 +145,8 @@ pub struct CaptureFrame {
 }
 
 /// Result returned after writing a captured frame to disk.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsObject)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "nsh", derive(nsh_core::element::JsObject))]
 pub struct CaptureFileResult {
     /// Canonical written file path.
     pub path: String,

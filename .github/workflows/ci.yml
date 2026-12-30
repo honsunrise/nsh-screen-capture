@@ -43,8 +43,11 @@ jobs:
 
       - name: Check docs and package
         run: |
-          cargo doc --no-deps
-          cargo package --list
+          RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
+          cargo package -p libscreencap --list | tee /tmp/libscreencap-pkg.list
+          grep -qx 'LICENSE-APACHE' /tmp/libscreencap-pkg.list
+          cargo package -p nsh-screen-capture --list | tee /tmp/nsh-screen-capture-pkg.list
+          grep -qx 'LICENSE-APACHE' /tmp/nsh-screen-capture-pkg.list
           for sub in crates/linux crates/apple crates/windows; do cargo package --list --manifest-path "$sub/Cargo.toml"; done
 
   test:
@@ -63,12 +66,17 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Run Clippy
+        shell: bash
         run: |
-          cargo clippy --locked --all-targets -- -D warnings
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo clippy --locked -p libscreencap --no-default-features --all-targets -- -D warnings
+          cargo clippy --locked -p nsh-screen-capture --no-default-features --lib -- -D warnings
 
       - name: Run tests
+        shell: bash
         run: |
-          cargo test --locked
+          cargo test --locked --workspace
+          cargo test --locked -p libscreencap --no-default-features
 
   adapter-linux:
     name: adapter (linux)

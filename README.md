@@ -1,21 +1,59 @@
-# nsh-screen-capture
+# libscreencap
 
-Cross-platform display, region, and platform-supported window capture module (`nshm`) and `CapturePreview` component for [Native Shell](https://nsh.dev) (`0.11.1`).
+Pure-Rust cross-platform screen, window, and region capture core, RGBA/PNG/JPEG image pipeline, and Linux `xdg-desktop-portal` ScreenCast client, shipped with its [Native Shell](https://nsh.dev) (`0.11.1`) module (`nsh-screen-capture`), `CapturePreview` component, and `[workspace]`-isolated platform adapters.
 
-## Architecture
+Repository: <https://github.com/honsunrise/libscreencap>
 
-- **Root crate (`nsh-screen-capture`)**:
+## Workspace Layout
+
+- **Root crate (`libscreencap`)**:
+  - Pure-Rust capture core (`#![forbid(unsafe_code)]`, `#![deny(missing_docs)]`) with zero `nsh-core` dependency by default (`default = []`), and optional `nsh` feature (`nsh-core` `JsObject`/`PropEnum` derives and `JsError` conversion).
+  - Image pipeline (`image` crate): `CaptureRegion` validation/clamping, straight RGBA8 cropping, and PNG/JPEG encoding/decoding with bounded allocation limits (`MAX_FRAME_RGBA_BYTES`).
+  - Linux `xdg-desktop-portal` (`org.freedesktop.portal.ScreenCast`) D-Bus probe, session client, and SPA video buffer extraction via `zbus` with bounded timeouts.
+  - `ScreenCaptureBackend` trait (`set_backend`, `backend`, `active_backend`, `is_capture_available`, `query_permission_status`, `list_sources`, `capture_with_options`) for host-registered platform adapters.
+- **Native Shell sub-crate (`crates/nsh-screen-capture` / `nsh-screen-capture`)**:
+  - Re-exports the `libscreencap` public types, errors, modules, and functions for backward compatibility.
   - `ScreenCapture` NSH module (`available`, `permissionStatus`, `listSources`, `captureOnce`, `captureToFile`).
-  - `CapturePreview` reactive NSH component rendering `CaptureFrame` buffers via `ImageSrc::rgba`.
-  - Pure-Rust image pipeline (`image` crate): `CaptureRegion` validation/clamping, straight RGBA8 cropping, PNG/JPEG encoding, and `capabilities.fs.write` + symlink-escape + regular-file authorization for `captureToFile`.
-  - Linux `xdg-desktop-portal` (`org.freedesktop.portal.ScreenCast`) D-Bus probe and session client via `zbus` with bounded timeouts.
-  - `ScreenCaptureBackend` trait (`set_backend`) for host-registered platform adapters.
-- **`[workspace]`-isolated OS adapters**:
+  - `CapturePreview` reactive NSH component rendering `CaptureFrame` buffers via `ImageSrc::rgba`, plus `decode_frame_prop`, `decode_preview_rgba`, and `downscale_rgba_to_max_dimension`.
+  - `capabilities.fs.write` + symlink-escape + regular-file authorization and atomic directory-locked file output for `captureToFile`.
+- **`[workspace]`-isolated OS adapters** (excluded from the root Cargo workspace):
   - `crates/linux` (`nsh-screen-capture-linux`): `org.freedesktop.portal.ScreenCast` + PipeWire capture (display, window, region, cursor) and GTK4 `nsh-screen-capture.preview` native view.
   - `crates/apple` (`nsh-screen-capture-apple`): CoreGraphics `CGDisplayCreateImage` main-display capture (display and region without cursor) and AppKit `NSImageView` preview view.
   - `crates/windows` (`nsh-screen-capture-windows`): Win32 GDI virtual-desktop capture with cursor compositing (display, region, and cursor) and Direct2D preview view.
 
-Because each OS adapter declares its own `[workspace]`, the root crate compiles and passes all tests without `pipewire`, `gtk4`, `objc2`, or `windows` SDK dependencies.
+Because each OS adapter declares its own `[workspace]`, the root workspace compiles and passes all tests without `pipewire`, `gtk4`, `objc2`, or `windows` SDK dependencies.
+
+## Usage
+
+### Pure Rust (`libscreencap`)
+
+```rust
+use libscreencap::{
+    CaptureFormat, CaptureOptions, CaptureRegion, ResolvedCaptureOptions, capture_with_options,
+    crop_rgba, decode_to_rgba, encode_frame, is_capture_available,
+};
+
+if is_capture_available() {
+    let resolved = ResolvedCaptureOptions::from_options(Some(CaptureOptions {
+        region: Some(CaptureRegion { x: 0, y: 0, width: 640, height: 360 }),
+        format: Some(CaptureFormat::Png),
+        ..Default::default()
+    }));
+    let frame = capture_with_options(&resolved)?;
+    let (w, h, rgba) = decode_to_rgba(&frame)?;
+}
+```
+
+### Native Shell TSX (`nsh-screen-capture`)
+
+```tsx
+import { CapturePreview, ScreenCapture } from "nsh-screen-capture";
+
+if (ScreenCapture.available()) {
+  const frame = ScreenCapture.captureOnce({ format: "png", includeCursor: false });
+  return <CapturePreview frame={frame} width={640} height={360} />;
+}
+```
 
 ## NSH Capabilities & OS Permissions
 
@@ -31,20 +69,9 @@ Writing captures with `captureToFile` requires `capabilities.fs.write` in `nsh.j
 }
 ```
 
-Package metadata (`[package.metadata.nsh.macos.infoPlist]`) declares `NSScreenCaptureUsageDescription` for macOS bundles. On Linux, desktop capture requires a running `xdg-desktop-portal` + PipeWire session.
+Package metadata (`[package.metadata.nsh.macos.infoPlist]` in `crates/nsh-screen-capture/Cargo.toml`) declares `NSScreenCaptureUsageDescription` for macOS bundles. On Linux, desktop capture requires a running `xdg-desktop-portal` + PipeWire session.
 
 **Known upstream limitation (`nsh-core 0.11.1` on Windows):** Creating a new file for the first time under a shorter authorized `capabilities.fs.write` root when a created ancestor path reaches `>= 260` UTF-8 bytes, or overwriting an already-existing file whose full path reaches `>= 260` UTF-8 bytes inside a shorter authorized root, is rejected with `ERR_ACCESS_DENIED` by `nsh_core::access::Access::authorize_file_with_paths`, because `nsh-core 0.11.1` keeps the `\\?\` verbatim prefix on existing paths/ancestors `>= 260` UTF-8 bytes while stripping it from shorter root paths. `nsh-screen-capture` delegates all filesystem capability checks strictly to `nsh-core` without bypassing them; resolving this requires upgrading `nsh-core` once fixed upstream.
-
-## TSX Usage
-
-```tsx
-import { CapturePreview, ScreenCapture } from "nsh-screen-capture";
-
-if (ScreenCapture.available()) {
-  const frame = ScreenCapture.captureOnce({ format: "png", includeCursor: false });
-  return <CapturePreview frame={frame} width={640} height={360} />;
-}
-```
 
 ### Native Preview Component (`nsh-screen-capture.preview`)
 
@@ -56,9 +83,9 @@ When passing a `frame` JSON prop directly to the optional native preview compone
 
 ## Examples
 
-Complete, standalone Native Shell (`0.11.1`) TSX example applications live under [`examples/`](examples/README.md):
+Complete, standalone Native Shell (`0.11.1`) TSX example applications live under [`crates/nsh-screen-capture/examples/`](crates/nsh-screen-capture/examples/README.md):
 
-- [`examples/capture-studio`](examples/capture-studio): Interactive Screen Capture & Preview Studio demonstrating `ScreenCapture.available`, `ScreenCapture.permissionStatus`, `ScreenCapture.listSources`, `ScreenCapture.captureOnce`, and `<CapturePreview />` with a committed sample PNG fallback for headless hosts.
+- [`crates/nsh-screen-capture/examples/capture-studio`](crates/nsh-screen-capture/examples/capture-studio): Interactive Screen Capture & Preview Studio demonstrating `ScreenCapture.available`, `ScreenCapture.permissionStatus`, `ScreenCapture.listSources`, `ScreenCapture.captureOnce`, and `<CapturePreview />` with a committed sample PNG fallback for headless hosts.
 
 ## Platform Support
 
@@ -89,12 +116,10 @@ devenv shell -- nsh --version
 devenv shell -- taplo format
 devenv shell -- cargo fmt --all
 
-# Run the full check suite (taplo, rustfmt, clippy, and tests)
+# Run the full check suite (taplo, rustfmt, clippy, tests, and docs)
 devenv shell rust-check
 ```
 
-## Verification
+## License
 
-```bash
-nix-shell -p gcc --run "cargo fmt --all -- --check && cargo clippy --all-targets -- -D warnings && cargo test --all-targets"
-```
+Apache-2.0

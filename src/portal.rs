@@ -4,10 +4,9 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::time::Duration;
 
-use nsh_core::element::codes;
 use zbus::zvariant::{OwnedValue, Value};
 
-use crate::error::CaptureError;
+use crate::error::{CaptureError, ERR_TIMED_OUT};
 use crate::types::CaptureSourceKind;
 
 /// Maximum time allowed for probing the session D-Bus and `ScreenCast` portal properties.
@@ -333,6 +332,6 @@ pub async fn create_screencast_session(
     .await
     .map_err(|_| CaptureError::Io {
         message: "portal CreateSession timed out".to_owned(),
-        code: codes::TIMED_OUT,
+        code: ERR_TIMED_OUT,
     })?
 }

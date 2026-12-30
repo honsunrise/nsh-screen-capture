@@ -1,49 +1,56 @@
-[package]
-name = "nsh-screen-capture"
-version = "0.1.1"
+[workspace]
+members = [".", "crates/nsh-screen-capture"]
+exclude = ["crates/apple", "crates/linux", "crates/windows"]
+resolver = "3"
+
+[workspace.package]
 edition = "2024"
 rust-version = "1.97"
 license = "Apache-2.0"
-description = "Cross-platform screen, window, and region capture module and CapturePreview component for Native Shell"
-homepage = "https://github.com/honsunrise/nsh-screen-capture"
-repository = "https://github.com/honsunrise/nsh-screen-capture"
-keywords = ["nsh", "nshm", "screen-capture", "screenshot", "screencast"]
+homepage = "https://github.com/honsunrise/libscreencap"
+repository = "https://github.com/honsunrise/libscreencap"
+
+[workspace.lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[package]
+name = "libscreencap"
+version = "0.1.2"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Pure-Rust cross-platform screen, window, and region capture core, RGBA/PNG/JPEG image pipeline, and Linux xdg-desktop-portal ScreenCast client"
+homepage.workspace = true
+repository.workspace = true
+keywords = ["screen-capture", "screenshot", "screencast", "portal", "rgba"]
 categories = ["multimedia::images", "os"]
 readme = "README.md"
-include = [
-  "/src/**",
-  "/tests/**",
-  "/examples/**",
-  "/README.md",
-  "/LICENSE-APACHE",
-  "/Cargo.toml",
-  "/nsh.json",
+exclude = [
+  "crates/*",
+  ".github/*",
+  "devenv.*",
+  ".clippy.toml",
+  ".rustfmt.toml",
+  ".taplo.toml",
+  "rust-toolchain.toml",
 ]
 
-[package.metadata.nsh.macos.infoPlist]
-NSScreenCaptureUsageDescription = "Screen capture access is used to capture displays, windows, and screen regions."
+[features]
+default = []
+nsh = ["dep:nsh-core"]
 
 [dependencies]
 image = { version = "0.25", default-features = false, features = [
   "png",
   "jpeg",
 ] }
-nsh-core = { version = "=0.11.1", default-features = false }
+nsh-core = { version = "=0.11.1", default-features = false, optional = true }
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["sync", "time", "rt"] }
-
-[target.'cfg(unix)'.dependencies]
-rustix = { version = "1", default-features = false, features = ["fs", "std"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 zbus = { version = "5", default-features = false, features = ["tokio"] }
 
-[dev-dependencies]
-nsh-core = { version = "=0.11.1", features = ["declarations"] }
-nsh-engine = { version = "=0.11.1", default-features = false }
-nsh-testing = { version = "=0.11.1", features = ["bundle"] }
-tempfile = "3"
-
-[lints.rust]
-missing_docs = "warn"
-unsafe_code = "forbid"
+[lints]
+workspace = true

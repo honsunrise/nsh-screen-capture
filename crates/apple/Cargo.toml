@@ -1,12 +1,12 @@
 [package]
 name = "nsh-screen-capture-apple"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.97"
 license = "Apache-2.0"
 description = "macOS ScreenCaptureKit adapter for nsh-screen-capture"
-homepage = "https://github.com/honsunrise/nsh-screen-capture"
-repository = "https://github.com/honsunrise/nsh-screen-capture"
+homepage = "https://github.com/honsunrise/libscreencap"
+repository = "https://github.com/honsunrise/libscreencap"
 readme = "../../README.md"
 keywords = ["nsh", "nshm", "screen-capture", "screencapturekit", "macos"]
 categories = ["multimedia::images", "os"]
@@ -16,7 +16,7 @@ categories = ["multimedia::images", "os"]
 
 [dependencies]
 nsh-core = { version = "=0.11.1", default-features = false }
-nsh-screen-capture = { version = "=0.1.1", path = "../.." }
+nsh-screen-capture = { version = "=0.1.2", path = "../nsh-screen-capture" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 nsh-platform-macos = { version = "=0.11.1", default-features = false }

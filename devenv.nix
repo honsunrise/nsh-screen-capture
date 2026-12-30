@@ -28,8 +28,12 @@
     cd "$DEVENV_ROOT"
     taplo format --check
     cargo fmt --all -- --check
-    cargo clippy --locked --all-targets -- -D warnings
-    cargo test --locked
     for sub in crates/apple crates/linux crates/windows; do cargo fmt --manifest-path "$sub/Cargo.toml" -- --check; done
+    cargo clippy --locked --workspace --all-targets -- -D warnings
+    cargo clippy --locked -p libscreencap --no-default-features --all-targets -- -D warnings
+    cargo clippy --locked -p nsh-screen-capture --no-default-features --lib -- -D warnings
+    cargo test --locked --workspace
+    cargo test --locked -p libscreencap --no-default-features
+    RUSTDOCFLAGS="-D warnings" cargo doc --locked --workspace --no-deps
   '';
 }

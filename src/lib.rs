@@ -1,37 +1,37 @@
-//! Cross-platform screen, window, and region capture module (`nsh-screen-capture`).
+//! Pure-Rust cross-platform screen, window, and region capture core (`libscreencap`).
 //!
-//! Provides NSH module bindings (`ScreenCapture`), an RGBA/PNG/JPEG cropping & encoding
-//! pipeline, Linux `xdg-desktop-portal` ScreenCast probing via `zbus`, a reactive
-//! `CapturePreview` component, and a [`ScreenCaptureBackend`] hook for `[workspace]`-isolated
-//! OS-SDK adapters (`crates/linux`, `crates/apple`, `crates/windows`).
+//! Provides an RGBA/PNG/JPEG cropping and encoding pipeline, Linux `xdg-desktop-portal`
+//! ScreenCast probing and session helpers via `zbus`, typed capture errors and payloads,
+//! and a [`ScreenCaptureBackend`] hook for platform adapters.
+//!
+//! By default, `libscreencap` has zero `nsh-core` dependency and can be embedded in any
+//! Rust library, CLI, or service. Enabling the optional `nsh` feature derives Native Shell
+//! `JsObject` / `PropEnum` bindings and `From<CaptureError> for JsError`.
 
 #![deny(missing_docs)]
+#![forbid(unsafe_code)]
 
 pub mod backend;
 pub mod error;
 pub mod image_pipeline;
 #[cfg(target_os = "linux")]
 pub mod portal;
-pub mod preview;
 pub mod types;
 
 pub use backend::{PREVIEW_COMPONENT_NAME, ScreenCaptureBackend, backend, set_backend};
-pub use error::CaptureError;
+pub use error::{CaptureError, ERR_ACCESS_DENIED, ERR_FEATURE_UNAVAILABLE_ON_PLATFORM, ERR_TIMED_OUT};
 pub use image_pipeline::{
-    MAX_FRAME_RGBA_BYTES, authorize_output_path, clamp_region, crop_rgba, decode_to_rgba,
-    encode_and_write_frame, encode_frame, validate_raw_frame, validate_region,
-};
-use nsh_core::element::{JsError, System, module};
-pub use preview::{
-    CapturePreview, CapturePreviewProps, WINDOWS_PREVIEW_MAX_DIMENSION, decode_frame_prop,
-    decode_preview_rgba, downscale_rgba_to_max_dimension,
+    MAX_FRAME_RGBA_BYTES, clamp_region, crop_rgba, decode_to_rgba, encode_frame, validate_raw_frame,
+    validate_region, validate_region_pre_capture,
 };
 pub use types::{
     CaptureFileResult, CaptureFormat, CaptureFrame, CaptureOptions, CapturePermissionStatus, CaptureRegion,
     CaptureSource, CaptureSourceKind, RawRgbaFrame, ResolvedCaptureOptions,
 };
 
-fn active_backend() -> Result<std::sync::Arc<dyn ScreenCaptureBackend>, CaptureError> {
+/// Resolves the currently installed [`ScreenCaptureBackend`], returning a diagnostic
+/// [`CaptureError::Unavailable`] error when none is registered.
+pub fn active_backend() -> Result<std::sync::Arc<dyn ScreenCaptureBackend>, CaptureError> {
     if let Some(b) = backend() {
         return Ok(b);
     }
@@ -83,6 +83,12 @@ pub fn query_permission_status() -> CapturePermissionStatus {
     }
 }
 
+/// Lists available display and window capture sources from the active backend.
+pub fn list_sources() -> Result<Vec<CaptureSource>, CaptureError> {
+    let backend = active_backend()?;
+    backend.list_sources()
+}
+
 /// Executes a single capture using `resolved` options.
 pub fn capture_with_options(resolved: &ResolvedCaptureOptions) -> Result<CaptureFrame, CaptureError> {
     if let Some(region) = resolved.region {
@@ -99,58 +105,4 @@ pub fn capture_with_options(resolved: &ResolvedCaptureOptions) -> Result<Capture
         None => &raw,
     };
     encode_frame(target, resolved.format)
-}
-
-/// Screen, display, window, and region capture API exposed to NSH JS/TSX apps.
-#[module]
-pub struct ScreenCapture;
-
-#[module]
-impl ScreenCapture {
-    /// Returns whether a registered screen capture backend is available.
-    pub fn available() -> bool {
-        is_capture_available()
-    }
-
-    /// Returns the OS screen recording permission status.
-    pub fn permission_status(_sys: System) -> Result<CapturePermissionStatus, JsError> {
-        Ok(query_permission_status())
-    }
-
-    /// Lists available display and window capture sources.
-    pub fn list_sources(_sys: System) -> Result<Vec<CaptureSource>, JsError> {
-        let backend = active_backend().map_err(JsError::from)?;
-        backend.list_sources().map_err(JsError::from)
-    }
-
-    /// Captures a single frame with optional region cropping and format encoding.
-    pub fn capture_once(options: Option<CaptureOptions>, _sys: System) -> Result<CaptureFrame, JsError> {
-        let resolved = ResolvedCaptureOptions::from_options(options);
-        capture_with_options(&resolved).map_err(JsError::from)
-    }
-
-    /// Captures a single frame and writes it atomically to `path` (requires `capabilities.fs.write`).
-    pub fn capture_to_file(
-        path: String,
-        options: Option<CaptureOptions>,
-        sys: System,
-    ) -> Result<CaptureFileResult, JsError> {
-        let _authorized =
-            image_pipeline::authorize_output_path_with_retry(&path, &sys).map_err(JsError::from)?;
-        let resolved = ResolvedCaptureOptions::from_options(options);
-        if let Some(region) = resolved.region {
-            image_pipeline::validate_region_pre_capture(region).map_err(JsError::from)?;
-        }
-        let backend = active_backend().map_err(JsError::from)?;
-        let raw = backend
-            .capture_raw(resolved.source_id.as_deref(), resolved.kind, resolved.include_cursor)
-            .map_err(JsError::from)?;
-        encode_and_write_frame(&raw, resolved.region, resolved.format, &path, &sys).map_err(JsError::from)
-    }
-}
-
-/// Native Shell (`nshm`) entry point exporting `ScreenCapture` and `CapturePreview` under `"nsh-screen-capture"`.
-#[nsh_core::prelude::native_module("nsh-screen-capture")]
-fn native(registry: &mut nsh_core::prelude::Registry) {
-    registry.module::<ScreenCapture>().register::<CapturePreview>();
 }
