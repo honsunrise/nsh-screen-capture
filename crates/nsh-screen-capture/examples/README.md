@@ -1,6 +1,6 @@
 # nsh-screen-capture Examples
 
-Standalone [Native Shell (NSH)](https://nsh.dev) (`0.11.1`) TSX applications demonstrating screen capture discovery, single-frame capture, and `<CapturePreview />` rendering with `nsh-screen-capture`.
+Standalone [Native Shell (NSH)](https://nsh.dev) (`0.12.0`) TSX applications demonstrating screen capture discovery, single-frame capture, and `<CapturePreview />` rendering with `nsh-screen-capture`.
 
 | Example | APIs Demonstrated | Capabilities |
 | --- | --- | --- |

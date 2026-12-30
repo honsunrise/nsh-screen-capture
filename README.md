@@ -1,6 +1,6 @@
 # libscreencap
 
-Pure-Rust cross-platform screen, window, and region capture core, RGBA/PNG/JPEG image pipeline, and Linux `xdg-desktop-portal` ScreenCast client, shipped with its [Native Shell](https://nsh.dev) (`0.11.1`) module (`nsh-screen-capture`), `CapturePreview` component, and `[workspace]`-isolated platform adapters.
+Pure-Rust cross-platform screen, window, and region capture core, RGBA/PNG/JPEG image pipeline, and Linux `xdg-desktop-portal` ScreenCast client, shipped with its [Native Shell](https://nsh.dev) (`0.12.0`) module (`nsh-screen-capture`), `CapturePreview` component, and `[workspace]`-isolated platform adapters.
 
 Repository: <https://github.com/honsunrise/libscreencap>
 
@@ -71,7 +71,7 @@ Writing captures with `captureToFile` requires `capabilities.fs.write` in `nsh.j
 
 Package metadata (`[package.metadata.nsh.macos.infoPlist]` in `crates/nsh-screen-capture/Cargo.toml`) declares `NSScreenCaptureUsageDescription` for macOS bundles. On Linux, desktop capture requires a running `xdg-desktop-portal` + PipeWire session.
 
-**Known upstream limitation (`nsh-core 0.11.1` on Windows):** Creating a new file for the first time under a shorter authorized `capabilities.fs.write` root when a created ancestor path reaches `>= 260` UTF-8 bytes, or overwriting an already-existing file whose full path reaches `>= 260` UTF-8 bytes inside a shorter authorized root, is rejected with `ERR_ACCESS_DENIED` by `nsh_core::access::Access::authorize_file_with_paths`, because `nsh-core 0.11.1` keeps the `\\?\` verbatim prefix on existing paths/ancestors `>= 260` UTF-8 bytes while stripping it from shorter root paths. `nsh-screen-capture` delegates all filesystem capability checks strictly to `nsh-core` without bypassing them; resolving this requires upgrading `nsh-core` once fixed upstream.
+**Known upstream limitation (`nsh-core 0.12.0` on Windows):** Creating a new file for the first time under a shorter authorized `capabilities.fs.write` root when a created ancestor path reaches `>= 260` UTF-8 bytes, or overwriting an already-existing file whose full path reaches `>= 260` UTF-8 bytes inside a shorter authorized root, is rejected with `ERR_ACCESS_DENIED` by `nsh_core::access::Access::authorize_file_with_paths`, because `nsh-core 0.12.0` keeps the `\\?\` verbatim prefix on existing paths/ancestors `>= 260` UTF-8 bytes while stripping it from shorter root paths. `nsh-screen-capture` delegates all filesystem capability checks strictly to `nsh-core` without bypassing them; resolving this requires upgrading `nsh-core` once fixed upstream.
 
 ### Native Preview Component (`nsh-screen-capture.preview`)
 
@@ -83,7 +83,7 @@ When passing a `frame` JSON prop directly to the optional native preview compone
 
 ## Examples
 
-Complete, standalone Native Shell (`0.11.1`) TSX example applications live under [`crates/nsh-screen-capture/examples/`](crates/nsh-screen-capture/examples/README.md):
+Complete, standalone Native Shell (`0.12.0`) TSX example applications live under [`crates/nsh-screen-capture/examples/`](crates/nsh-screen-capture/examples/README.md):
 
 - [`crates/nsh-screen-capture/examples/capture-studio`](crates/nsh-screen-capture/examples/capture-studio): Interactive Screen Capture & Preview Studio demonstrating `ScreenCapture.available`, `ScreenCapture.permissionStatus`, `ScreenCapture.listSources`, `ScreenCapture.captureOnce`, and `<CapturePreview />` with a committed sample PNG fallback for headless hosts.
 
@@ -101,7 +101,7 @@ This repository uses [devenv](https://devenv.sh/) (native 2.x workflow) with:
 
 - Pinned Rust toolchain in `rust-toolchain.toml` (`1.99.1`, MSRV `1.97`) via `oxalica/rust-overlay`
 - Nightly `rustfmt` (`RUSTFMT`) and `taplo` for Rust and TOML formatting
-- Native Shell CLI (`nsh 0.11.1`) via [`honsunrise/nsh-nix`](https://github.com/honsunrise/nsh-nix)
+- Native Shell CLI (`nsh 0.12.0`) via [`honsunrise/nsh-nix`](https://github.com/honsunrise/nsh-nix)
 
 Enter the shell or run project commands directly (works identically in CI without direnv):
 

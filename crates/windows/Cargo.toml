@@ -1,11 +1,10 @@
 [package]
 name = "nsh-screen-capture-windows"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
-rust-version = "1.97"
+rust-version = "1.101"
 license = "Apache-2.0"
 description = "Windows Graphics Capture / GDI adapter for nsh-screen-capture"
-homepage = "https://github.com/honsunrise/libscreencap"
 repository = "https://github.com/honsunrise/libscreencap"
 readme = "../../README.md"
 keywords = ["nsh", "nshm", "screen-capture", "windows-capture"]
@@ -15,11 +14,11 @@ categories = ["multimedia::images", "os"]
 [workspace]
 
 [dependencies]
-nsh-core = { version = "=0.11.1", default-features = false }
-nsh-screen-capture = { version = "=0.1.2", path = "../nsh-screen-capture" }
+nsh-core = { version = "=0.12.0", default-features = false }
+nsh-screen-capture = { version = "=0.1.3", path = "../nsh-screen-capture" }
 
 [target.'cfg(windows)'.dependencies]
-nsh-platform-windows = { version = "=0.11.1", default-features = false }
+nsh-platform-windows = { version = "=0.12.0", default-features = false }
 windows = { version = "0.62", features = [
   "Graphics_Capture",
   "Graphics_DirectX_Direct3D11",
